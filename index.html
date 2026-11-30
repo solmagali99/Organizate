@@ -7,7 +7,14 @@
 
   <!-- PWA: datos para instalarla como app -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#eef3e7">
+  <meta name="theme-color" content="#eef3e7" id="meta-color-tema">
+
+  <!-- Aplica el tema guardado ANTES de dibujar la página (así no "parpadea") -->
+  <script>
+    try {
+      document.documentElement.dataset.tema = localStorage.getItem("organizate-tema") || "salvia";
+    } catch (error) {}
+  </script>
   <link rel="icon" href="iconos/icon-192.png">
   <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,17 +23,33 @@
   <!-- Fuentes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Bebas+Neue&family=DM+Serif+Display&family=Courier+Prime:wght@400;700&family=Yellowtail&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <header>
+    <svg class="logo-header" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M50 26 q-4 -5 0 -10 q4 -5 0 -10"/>
+      <path d="M58 26 q-4 -5 0 -10 q4 -5 0 -10"/>
+      <path d="M66 26 q-4 -5 0 -10 q4 -5 0 -10"/>
+      <path d="M43 31 h30 l-2.5 15 q-1.5 7 -8.5 7 h-8 q-7 0 -8.5 -7 z"/>
+      <path d="M72.5 35 q9 -1 9 6 q0 6.5 -10 6.5"/>
+      <path d="M36 56 q22 4 44 0"/>
+      <rect x="20" y="58" width="74" height="13" rx="3"/>
+      <path d="M30 58 v13 M34.5 58 v13 M84 61 h6 M84 64.5 h6 M84 68 h6"/>
+      <rect x="27" y="71" width="76" height="14" rx="3"/>
+      <path d="M93 71 v14 M97.5 71 v14 M33 74.5 h6 M33 78 h6 M33 81.5 h6"/>
+      <rect x="16" y="85" width="84" height="15" rx="3"/>
+      <path d="M26 85 v15 M30.5 85 v15 M86 88.5 h8 M86 92.5 h8 M86 96.5 h8"/>
+      <path d="M10 106 h100"/>
+    </svg>
     <h1>OrganizaTe</h1>
     <p>conmigo</p>
     <span class="version">versión estudiantes</span>
     <div class="header-acciones">
       <button id="btn-cuenta" class="btn-secundario" hidden>👤 Iniciar sesión</button>
+      <button id="btn-tema" class="btn-secundario">🎨 Tema</button>
       <button id="btn-instalar" class="btn-secundario" hidden>📲 Instalar app</button>
       <button id="btn-activar-avisos" class="btn-secundario" hidden>🔔 Activar recordatorios</button>
     </div>
@@ -190,6 +213,16 @@
     </div>
   </div>
 
+  <!-- ==================== TEMA ==================== -->
+  <div id="modal-tema" class="modal" hidden>
+    <div class="modal-caja modal-ancha">
+      <button id="tema-cerrar" class="btn-icono modal-cerrar" title="Cerrar">✕</button>
+      <h2>Elegí un tema</h2>
+      <p class="texto-ayuda">Cambia los colores y las letras de la app en este dispositivo.</p>
+      <div id="lista-temas" class="lista-temas"></div>
+    </div>
+  </div>
+
   <!-- ==================== CUENTA ==================== -->
   <div id="modal-cuenta" class="modal" hidden>
     <div class="modal-caja">
@@ -244,6 +277,7 @@
 
   <!-- El orden importa: inicio.js va último porque arranca la app -->
   <script src="js/config.js"></script>
+  <script src="js/temas.js"></script>
   <script src="js/datos.js"></script>
   <script src="js/archivos.js"></script>
   <script src="js/materias.js"></script>

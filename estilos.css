@@ -9,7 +9,26 @@
   --menta: #9dc5c3;          /* verde agua */
   --crema: #f6ecc4;          /* hojas de los libros */
   --marron: #5e2c28;         /* letras del título */
-  --blanco: #fbfcf8;
+  --blanco: #fbfcf8;          /* fondo de las tarjetas */
+
+  /* Colores "de uso" (cada tema los cambia) */
+  --superficie: white;        /* campos, tarjetas internas */
+  --nota-fondo: #e7f1ef;      /* fondo de las notas */
+  --sobre-oscuro: white;      /* texto encima de botones y colores fuertes */
+  --texto-sobre-pastel: #4a2622; /* texto encima de los colores de las materias */
+  --velo: var(--velo);     /* fondo oscuro detrás de las ventanas */
+  --sombra: 0 6px 18px rgba(94, 44, 40, 0.06);
+  --mancha-1: var(--mancha-verde);
+  --mancha-2: var(--arena);
+
+  /* Tipografías */
+  --fuente-texto: "Quicksand", "Segoe UI", sans-serif;
+  --fuente-titulo: "Dancing Script", cursive;
+  --peso-titulo: 700;
+  --mayusculas: none;
+  --tam-titulo: 72px;
+  --tam-subtitulo: 32px;
+  --tam-h2: 34px;
 }
 
 * {
@@ -24,7 +43,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Quicksand", "Segoe UI", sans-serif;
+  font-family: var(--fuente-texto);
   background: var(--fondo);
   color: var(--marron);
   position: relative;
@@ -45,7 +64,7 @@ body::before {
   height: 420px;
   top: -120px;
   right: -140px;
-  background: var(--mancha-verde);
+  background: var(--mancha-1);
 }
 
 body::after {
@@ -53,7 +72,7 @@ body::after {
   height: 380px;
   bottom: -160px;
   left: -120px;
-  background: var(--arena);
+  background: var(--mancha-2);
   opacity: 0.45;
 }
 
@@ -63,18 +82,28 @@ header {
   padding: 32px 20px 4px;
 }
 
+.logo-header {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 2px;
+  color: var(--marron);
+}
+
 header h1 {
   margin: 0;
-  font-family: "Dancing Script", cursive;
-  font-size: 72px;
-  font-weight: 700;
+  font-family: var(--fuente-titulo);
+  font-size: var(--tam-titulo);
+  font-weight: var(--peso-titulo);
+  text-transform: var(--mayusculas);
   line-height: 1;
 }
 
 header p {
   margin: 0;
-  font-family: "Dancing Script", cursive;
-  font-size: 32px;
+  font-family: var(--fuente-titulo);
+  font-size: var(--tam-subtitulo);
+  text-transform: var(--mayusculas);
 }
 
 .version {
@@ -115,7 +144,7 @@ header p {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(94, 44, 40, 0.45);
+  background: var(--velo);
 }
 
 .modal-caja {
@@ -127,6 +156,10 @@ header p {
   background: var(--blanco);
   border-radius: 28px;
   border: 2px solid var(--mancha-verde);
+}
+
+.modal-ancha {
+  width: min(560px, 100%);
 }
 
 .modal-cerrar {
@@ -148,7 +181,7 @@ header p {
 .btn-google {
   width: 100%;
   padding: 11px 14px;
-  background: white;
+  background: var(--superficie);
   color: var(--marron);
   border: 2px solid var(--mancha-verde);
   font-weight: 700;
@@ -178,7 +211,7 @@ header p {
 .mensaje {
   padding: 10px 14px;
   border-radius: 14px;
-  background: #e7f1ef;
+  background: var(--nota-fondo);
   font-size: 14px;
   font-weight: 600;
 }
@@ -249,7 +282,7 @@ a {
 
 .pestana.activa {
   background: var(--marron);
-  color: white;
+  color: var(--sobre-oscuro);
   border-color: var(--marron);
 }
 
@@ -292,7 +325,7 @@ section {
   border-radius: 28px;
   padding: 24px;
   border: 2px solid var(--mancha-verde);
-  box-shadow: 0 6px 18px rgba(94, 44, 40, 0.06);
+  box-shadow: var(--sombra);
 }
 
 #panel-materias {
@@ -307,8 +340,10 @@ section {
 }
 
 h2 {
-  font-family: "Dancing Script", cursive;
-  font-size: 34px;
+  font-family: var(--fuente-titulo);
+  font-size: var(--tam-h2);
+  font-weight: var(--peso-titulo);
+  text-transform: var(--mayusculas);
   margin: 0 0 12px;
 }
 
@@ -355,7 +390,7 @@ input, textarea, button, select {
   border-radius: 16px;
   border: 2px solid var(--mancha-verde);
   color: var(--marron);
-  background: white;
+  background: var(--superficie);
 }
 
 input:focus, textarea:focus, select:focus {
@@ -370,7 +405,7 @@ textarea {
 
 button {
   background: var(--pizarra);
-  color: white;
+  color: var(--sobre-oscuro);
   border: none;
   font-weight: 600;
   cursor: pointer;
@@ -455,7 +490,7 @@ button:disabled {
   height: 28px;
   padding: 0;
   border-radius: 50%;
-  border: 3px solid white;
+  border: 3px solid var(--superficie);
   box-shadow: 0 0 0 2px var(--mancha-verde);
 }
 
@@ -469,7 +504,7 @@ button:disabled {
   height: 14px;
   border-radius: 50%;
   flex-shrink: 0;
-  border: 2px solid white;
+  border: 2px solid var(--superficie);
 }
 
 /* ===== Listas ===== */
@@ -497,6 +532,7 @@ ul {
 
 #lista-materias li.seleccionada {
   box-shadow: 0 0 0 2px var(--marron);
+  color: var(--texto-sobre-pastel);
 }
 
 /* ===== Próximos parciales ===== */
@@ -518,7 +554,7 @@ ul {
   align-items: flex-start;
   gap: 4px;
   padding: 14px 16px;
-  background: white;
+  background: var(--superficie);
   color: var(--marron);
   border: 2px solid var(--mancha-verde);
   border-top: 8px solid var(--arena);
@@ -536,9 +572,10 @@ ul {
 }
 
 .proximo-dias {
-  font-family: "Dancing Script", cursive;
+  font-family: var(--fuente-titulo);
   font-size: 30px;
-  font-weight: 700;
+  font-weight: var(--peso-titulo);
+  text-transform: var(--mayusculas);
   line-height: 1;
 }
 
@@ -630,7 +667,7 @@ ul {
 .chip-dias {
   padding: 2px 10px;
   border-radius: 12px;
-  background: white;
+  background: var(--superficie);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -639,7 +676,7 @@ ul {
 .chip-tipo {
   padding: 1px 10px;
   border-radius: 12px;
-  background: white;
+  background: var(--superficie);
   font-size: 13px;
   font-weight: 700;
   color: var(--pizarra);
@@ -647,7 +684,7 @@ ul {
 
 .chip-dias.urgente {
   background: var(--terracota);
-  color: white;
+  color: var(--sobre-oscuro);
 }
 
 .chip-dias.pasado {
@@ -683,7 +720,7 @@ ul {
 .temas {
   margin-top: 10px;
   padding: 10px 12px;
-  background: white;
+  background: var(--superficie);
   border-radius: 14px;
 }
 
@@ -737,7 +774,7 @@ ul {
   padding: 12px 16px;
   border-radius: 16px;
   margin-bottom: 8px;
-  background: #e7f1ef;
+  background: var(--nota-fondo);
   border-left: 6px solid var(--menta);
 }
 
@@ -789,7 +826,7 @@ ul {
   padding: 10px 16px;
   border-radius: 16px;
   background: var(--pizarra);
-  color: white;
+  color: var(--sobre-oscuro);
   font-weight: 600;
   cursor: pointer;
 }
@@ -826,7 +863,7 @@ select {
 }
 
 .grupo-archivos.general h4 {
-  background: #e7f1ef;
+  background: var(--nota-fondo);
   border-left-color: var(--menta);
 }
 
@@ -842,7 +879,7 @@ select {
   flex-direction: column;
   gap: 4px;
   padding: 8px;
-  background: white;
+  background: var(--superficie);
   border: 2px solid var(--mancha-verde);
   border-radius: 18px;
   cursor: pointer;
@@ -903,7 +940,7 @@ select {
   top: 12px;
   right: 12px;
   border-radius: 50%;
-  background: white;
+  background: var(--superficie);
 }
 
 /* ===== Visor (ventana de vista previa) ===== */
@@ -915,7 +952,7 @@ select {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(94, 44, 40, 0.45);
+  background: var(--velo);
 }
 
 .visor-caja {
@@ -956,7 +993,7 @@ select {
   padding: 8px 14px;
   border-radius: 16px;
   background: var(--terracota);
-  color: white;
+  color: var(--sobre-oscuro);
   font-weight: 600;
   text-decoration: none;
 }
@@ -982,7 +1019,7 @@ select {
   height: 100%;
   border: none;
   border-radius: 12px;
-  background: white;
+  background: var(--superficie);
 }
 
 #visor-contenido pre {
@@ -992,7 +1029,7 @@ select {
   padding: 16px;
   overflow: auto;
   white-space: pre-wrap;
-  background: white;
+  background: var(--superficie);
   border-radius: 12px;
   font-family: Consolas, monospace;
 }
@@ -1037,7 +1074,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: white;
+  background: var(--superficie);
   border: 2px solid var(--mancha-verde);
   border-radius: 14px;
   overflow: hidden;
@@ -1054,7 +1091,7 @@ select {
 
 .cal-dia.hoy .cal-numero {
   background: var(--marron);
-  color: white;
+  color: var(--sobre-oscuro);
 }
 
 .cal-numero {
@@ -1070,7 +1107,7 @@ select {
 .cal-parcial {
   padding: 3px 8px;
   border-radius: 8px;
-  color: var(--marron);
+  color: var(--texto-sobre-pastel);
   font-size: 12px;
   font-weight: 700;
   text-align: left;
@@ -1135,7 +1172,7 @@ select {
 
 .modo.activo {
   background: var(--marron);
-  color: white;
+  color: var(--sobre-oscuro);
 }
 
 /* El reloj es un círculo que se va llenando con conic-gradient */
@@ -1199,11 +1236,16 @@ select {
 /* ===== Celular ===== */
 @media (max-width: 760px) {
   header h1 {
-    font-size: 52px;
+    font-size: calc(var(--tam-titulo) * 0.72);
   }
 
   header p {
-    font-size: 26px;
+    font-size: calc(var(--tam-subtitulo) * 0.8);
+  }
+
+  .logo-header {
+    width: 68px;
+    height: 68px;
   }
 
   .vista {
@@ -1287,4 +1329,384 @@ select {
 
 .lista-legal li {
   margin-bottom: 6px;
+}
+
+/* =====================================================
+   SELECTOR DE TEMA
+   ===================================================== */
+.lista-temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tema-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--superficie);
+  color: var(--marron);
+  border: 2px solid var(--mancha-verde);
+  border-radius: 18px;
+  text-align: left;
+}
+
+.tema-opcion:hover {
+  background: var(--crema);
+}
+
+.tema-opcion.elegido {
+  border-color: var(--marron);
+  box-shadow: 0 0 0 2px var(--marron);
+}
+
+/* Mini vista previa de cada tema */
+.tema-muestra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 26px;
+}
+
+.tema-puntos {
+  display: flex;
+  gap: 4px;
+}
+
+.tema-puntos span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.tema-nombre {
+  font-weight: 700;
+}
+
+.tema-descripcion {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pizarra);
+}
+
+/* =====================================================
+   TEMAS
+   Cada tema solo cambia las variables de color y letra.
+   El tema "salvia" es el de :root (arriba de todo).
+   ===================================================== */
+
+/* ----- Noche: azul marino y crema ----- */
+html[data-tema="noche"] {
+  --fondo: #06063a;
+  --blanco: #0e0f4c;
+  --superficie: #15165a;
+  --mancha-verde: #2b2c72;
+  --arena: #fde6c8;
+  --terracota: #e98a6f;
+  --rosa: #2a1f5c;
+  --pizarra: #fde6c8;
+  --menta: #8fd18f;
+  --crema: #1b1c63;
+  --marron: #fde6c8;
+  --nota-fondo: #13285a;
+  --sobre-oscuro: #06063a;
+  --texto-sobre-pastel: #1a1240;
+  --velo: rgba(0, 0, 20, 0.7);
+  --sombra: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --mancha-1: #0c0d48;
+  --mancha-2: #fde6c8;
+  --fuente-texto: "Poppins", "Segoe UI", sans-serif;
+  --fuente-titulo: "Bebas Neue", "Arial Narrow", sans-serif;
+  --peso-titulo: 400;
+  --tam-titulo: 76px;
+  --tam-subtitulo: 30px;
+  --tam-h2: 36px;
+}
+
+html[data-tema="noche"] body::after {
+  opacity: 0.08;
+}
+
+/* ----- Bosque: verde oscuro y crema, letras con serif ----- */
+html[data-tema="bosque"] {
+  --fondo: #2f4a3a;
+  --blanco: #38553f;
+  --superficie: #42614b;
+  --mancha-verde: #557560;
+  --arena: #f3ead8;
+  --terracota: #e7b98f;
+  --rosa: #4a6b54;
+  --pizarra: #f3ead8;
+  --menta: #b9d8a8;
+  --crema: #3e5c47;
+  --marron: #f6efe0;
+  --nota-fondo: #34503d;
+  --sobre-oscuro: #2f4a3a;
+  --texto-sobre-pastel: #1f3326;
+  --velo: rgba(10, 25, 15, 0.6);
+  --sombra: 0 6px 18px rgba(10, 25, 15, 0.25);
+  --mancha-1: #38553f;
+  --mancha-2: #b9d8a8;
+  --fuente-texto: "Poppins", "Segoe UI", sans-serif;
+  --fuente-titulo: "DM Serif Display", Georgia, serif;
+  --peso-titulo: 400;
+  --tam-titulo: 64px;
+  --tam-subtitulo: 28px;
+  --tam-h2: 32px;
+}
+
+html[data-tema="bosque"] body::after {
+  opacity: 0.12;
+}
+
+/* ----- Bordó: rojo vino y crema, letras con serif ----- */
+html[data-tema="bordo"] {
+  --fondo: #5a1520;
+  --blanco: #661b27;
+  --superficie: #742532;
+  --mancha-verde: #8a3644;
+  --arena: #f6e6d8;
+  --terracota: #f0a37f;
+  --rosa: #7a2a37;
+  --pizarra: #f6e6d8;
+  --menta: #f2c6a8;
+  --crema: #6e202d;
+  --marron: #fbeee2;
+  --nota-fondo: #621b27;
+  --sobre-oscuro: #5a1520;
+  --texto-sobre-pastel: #3a0d14;
+  --velo: rgba(30, 5, 10, 0.6);
+  --sombra: 0 6px 18px rgba(30, 5, 10, 0.3);
+  --mancha-1: #661b27;
+  --mancha-2: #f2c6a8;
+  --fuente-texto: "Poppins", "Segoe UI", sans-serif;
+  --fuente-titulo: "DM Serif Display", Georgia, serif;
+  --peso-titulo: 400;
+  --tam-titulo: 64px;
+  --tam-subtitulo: 28px;
+  --tam-h2: 32px;
+}
+
+html[data-tema="bordo"] body::after {
+  opacity: 0.12;
+}
+
+/* ----- Biblioteca: blanco y azul tinta, letra de máquina de escribir ----- */
+html[data-tema="biblioteca"] {
+  --fondo: #f4f4f8;
+  --blanco: #ffffff;
+  --superficie: #fbfbfe;
+  --mancha-verde: #dcdcea;
+  --arena: #23205e;
+  --terracota: #23205e;
+  --rosa: #ececf6;
+  --pizarra: #23205e;
+  --menta: #6f6ca8;
+  --crema: #f0f0f8;
+  --marron: #23205e;
+  --nota-fondo: #f0f0f8;
+  --sobre-oscuro: #ffffff;
+  --texto-sobre-pastel: #23205e;
+  --velo: rgba(35, 32, 94, 0.45);
+  --sombra: none;
+  --fuente-texto: "Courier Prime", "Courier New", monospace;
+  --fuente-titulo: "Courier Prime", "Courier New", monospace;
+  --peso-titulo: 700;
+  --mayusculas: uppercase;
+  --tam-titulo: 56px;
+  --tam-subtitulo: 22px;
+  --tam-h2: 26px;
+}
+
+/* En vez de manchas, esquinas de "marco" como en el diseño */
+html[data-tema="biblioteca"] body::before,
+html[data-tema="biblioteca"] body::after {
+  width: 140px;
+  height: 140px;
+  border-radius: 0;
+  background: transparent;
+  opacity: 1;
+  border: 0 solid #23205e;
+}
+
+html[data-tema="biblioteca"] body::before {
+  top: 18px;
+  left: 18px;
+  right: auto;
+  border-top-width: 3px;
+  border-left-width: 3px;
+}
+
+html[data-tema="biblioteca"] body::after {
+  bottom: 18px;
+  right: 18px;
+  left: auto;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+}
+
+html[data-tema="biblioteca"] section {
+  border-color: #23205e;
+}
+
+/* ----- Minimalista: blanco y negro ----- */
+html[data-tema="minimalista"] {
+  --fondo: #efefef;
+  --blanco: #ffffff;
+  --superficie: #ffffff;
+  --mancha-verde: #dcdcdc;
+  --arena: #111111;
+  --terracota: #111111;
+  --rosa: #f2f2f2;
+  --pizarra: #111111;
+  --menta: #111111;
+  --crema: #f5f5f5;
+  --marron: #111111;
+  --nota-fondo: #f5f5f5;
+  --sobre-oscuro: #ffffff;
+  --texto-sobre-pastel: #111111;
+  --velo: rgba(0, 0, 0, 0.5);
+  --sombra: none;
+  --fuente-texto: "Poppins", "Segoe UI", sans-serif;
+  --fuente-titulo: "Yellowtail", cursive;
+  --peso-titulo: 400;
+  --tam-titulo: 70px;
+  --tam-subtitulo: 30px;
+  --tam-h2: 34px;
+}
+
+html[data-tema="minimalista"] body::before,
+html[data-tema="minimalista"] body::after {
+  display: none;
+}
+
+html[data-tema="minimalista"] section {
+  border-radius: 18px;
+}
+
+/* Texto de ayuda dentro de los campos, visible en todos los temas */
+::placeholder {
+  color: var(--pizarra);
+  opacity: 0.65;
+}
+
+/* En los temas oscuros, el calendario de fechas y las barras de desplazamiento también se ven oscuros */
+html[data-tema="noche"],
+html[data-tema="bosque"],
+html[data-tema="bordo"] {
+  color-scheme: dark;
+}
+
+/* =====================================================
+   VARIANTES SOBRIAS (minimalistas)
+   Esquinas casi rectas, sin manchas, letra sin serif
+   ===================================================== */
+html[data-tema="bosque-sobrio"] {
+  --fondo: #161d19;
+  --blanco: #1d2621;
+  --superficie: #232e28;
+  --mancha-verde: #303d35;
+  --arena: #7fa184;
+  --terracota: #c9a46a;
+  --rosa: #26332b;
+  --pizarra: #9fb3a5;
+  --menta: #7fa184;
+  --crema: #212b25;
+  --marron: #e6ebe7;
+  --nota-fondo: #1f2924;
+  --sobre-oscuro: #161d19;
+  --texto-sobre-pastel: #111613;
+}
+
+html[data-tema="bordo-sobrio"] {
+  --fondo: #1a1214;
+  --blanco: #22171a;
+  --superficie: #2a1d20;
+  --mancha-verde: #3a272b;
+  --arena: #a8434f;
+  --terracota: #a8434f;
+  --rosa: #2e1f23;
+  --pizarra: #b8a7aa;
+  --menta: #a8434f;
+  --crema: #271b1e;
+  --marron: #efe7e8;
+  --nota-fondo: #241a1d;
+  --sobre-oscuro: #1a1214;
+  --texto-sobre-pastel: #160e10;
+}
+
+html[data-tema="grafito"] {
+  --fondo: #f3f4f5;
+  --blanco: #ffffff;
+  --superficie: #ffffff;
+  --mancha-verde: #d9dcdf;
+  --arena: #2f3a44;
+  --terracota: #2f3a44;
+  --rosa: #eef0f2;
+  --pizarra: #2f3a44;
+  --menta: #4f6d7a;
+  --crema: #f6f7f8;
+  --marron: #1d242b;
+  --nota-fondo: #f2f4f5;
+  --sobre-oscuro: #ffffff;
+  --texto-sobre-pastel: #1d242b;
+}
+
+/* Lo que comparten las tres */
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) {
+  --velo: rgba(0, 0, 0, 0.6);
+  --sombra: none;
+  --fuente-texto: "Inter", "Segoe UI", sans-serif;
+  --fuente-titulo: "Inter", "Segoe UI", sans-serif;
+  --peso-titulo: 800;
+  --mayusculas: uppercase;
+  --tam-titulo: 46px;
+  --tam-subtitulo: 15px;
+  --tam-h2: 18px;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"]) {
+  color-scheme: dark;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) body::before,
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) body::after {
+  display: none;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(h1, h2, header p) {
+  letter-spacing: 3px;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) header p {
+  font-weight: 500;
+  letter-spacing: 6px;
+  color: var(--pizarra);
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) .proximo-dias {
+  font-size: 22px;
+}
+
+/* Esquinas casi rectas */
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(section, .modal-caja, .visor-caja) {
+  border-radius: 6px;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(input, textarea, button, select, .btn-secundario, .boton-archivo, .proximo, .parcial, #lista-materias li, #lista-notas li, .aviso, .tarjeta-archivo, .miniatura, .temas, .grupo-archivos h4, .chip-dias, .chip-tipo, .version, .cal-dia, #cal-lista li, .tema-opcion, .tema-muestra, .mensaje) {
+  border-radius: 4px;
+}
+
+/* Barras laterales finas en vez de bordes gruesos de color */
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(.parcial, #lista-notas li, .aviso) {
+  border-left-width: 3px;
+}
+
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) .proximo {
+  border-top-width: 3px;
 }
