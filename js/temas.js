@@ -9,6 +9,9 @@ const CLAVE_TEMA = "organizate-tema";
 const TEMAS = [
   {
     id: "salvia",
+    superficie: "#fbfcf8",
+    acento: "#5f7682",
+    sobreAcento: "#ffffff",
     nombre: "Salvia",
     descripcion: "Verde suave y tonos cálidos",
     fondo: "#eef3e7",
@@ -18,6 +21,9 @@ const TEMAS = [
   },
   {
     id: "noche",
+    superficie: "#0e0f4c",
+    acento: "#fde6c8",
+    sobreAcento: "#06063a",
     nombre: "Noche",
     descripcion: "Azul marino y crema",
     fondo: "#06063a",
@@ -27,6 +33,9 @@ const TEMAS = [
   },
   {
     id: "bosque",
+    superficie: "#38553f",
+    acento: "#f3ead8",
+    sobreAcento: "#2f4a3a",
     nombre: "Bosque",
     descripcion: "Verde oscuro y crema",
     fondo: "#2f4a3a",
@@ -36,6 +45,9 @@ const TEMAS = [
   },
   {
     id: "bordo",
+    superficie: "#661b27",
+    acento: "#f6e6d8",
+    sobreAcento: "#5a1520",
     nombre: "Bordó",
     descripcion: "Rojo vino y crema",
     fondo: "#5a1520",
@@ -45,6 +57,9 @@ const TEMAS = [
   },
   {
     id: "bosque-sobrio",
+    superficie: "#1d2621",
+    acento: "#9fb3a5",
+    sobreAcento: "#161d19",
     nombre: "Bosque sobrio",
     descripcion: "Verde casi negro, minimalista",
     fondo: "#161d19",
@@ -54,6 +69,9 @@ const TEMAS = [
   },
   {
     id: "bordo-sobrio",
+    superficie: "#22171a",
+    acento: "#b8a7aa",
+    sobreAcento: "#1a1214",
     nombre: "Bordó sobrio",
     descripcion: "Vino oscuro, minimalista",
     fondo: "#1a1214",
@@ -63,6 +81,9 @@ const TEMAS = [
   },
   {
     id: "grafito",
+    superficie: "#ffffff",
+    acento: "#2f3a44",
+    sobreAcento: "#ffffff",
     nombre: "Grafito",
     descripcion: "Gris claro y gris pizarra",
     fondo: "#f3f4f5",
@@ -72,6 +93,9 @@ const TEMAS = [
   },
   {
     id: "biblioteca",
+    superficie: "#ffffff",
+    acento: "#23205e",
+    sobreAcento: "#ffffff",
     nombre: "Biblioteca",
     descripcion: "Blanco y azul tinta",
     fondo: "#f4f4f8",
@@ -81,6 +105,9 @@ const TEMAS = [
   },
   {
     id: "minimalista",
+    superficie: "#ffffff",
+    acento: "#111111",
+    sobreAcento: "#ffffff",
     nombre: "Minimalista",
     descripcion: "Blanco y negro",
     fondo: "#efefef",
@@ -90,9 +117,6 @@ const TEMAS = [
   }
 ];
 
-const btnTema = document.getElementById("btn-tema");
-const modalTema = document.getElementById("modal-tema");
-const temaCerrar = document.getElementById("tema-cerrar");
 const listaTemas = document.getElementById("lista-temas");
 const metaColorTema = document.getElementById("meta-color-tema");
 
@@ -109,18 +133,31 @@ function temaActual() {
   return buscarTema(localStorage.getItem(CLAVE_TEMA));
 }
 
-// Cambia el tema: pone data-tema="..." en <html> y el CSS hace el resto
-function aplicarTema(id) {
+// Cambia el tema: pone data-tema="..." en <html> y el CSS hace el resto.
+// "origen" puede ser "usuario" (lo eligió la persona), "nube" (vino de su cuenta) o "inicio".
+function aplicarTema(id, origen) {
   const tema = buscarTema(id);
   document.documentElement.dataset.tema = tema.id;
   localStorage.setItem(CLAVE_TEMA, tema.id);
+  cargarFuentesDelTema(tema.id);
   // Color de la barra del navegador en el celular
   metaColorTema.setAttribute("content", tema.fondo);
-  mostrarListaTemas();
+
+  // Se vuelven a dibujar las listas de temas (en Ajustes y en la bienvenida)
+  const listas = document.querySelectorAll(".lista-temas");
+  for (let i = 0; i < listas.length; i++) {
+    mostrarListaTemas(listas[i]);
+  }
+
+  // Si la persona lo eligió y tiene sesión iniciada, se guarda en su cuenta
+  if (origen === "usuario") {
+    guardarPreferenciaEnLaNube("tema", tema.id);
+  }
 }
 
-function mostrarListaTemas() {
-  listaTemas.innerHTML = "";
+// Dibuja las tarjetas de los temas, cada una con una mini vista previa de la app
+function mostrarListaTemas(contenedor) {
+  contenedor.innerHTML = "";
   const actual = temaActual();
 
   for (let i = 0; i < TEMAS.length; i++) {
@@ -129,21 +166,44 @@ function mostrarListaTemas() {
     const opcion = document.createElement("button");
     opcion.type = "button";
     opcion.className = "tema-opcion";
+    opcion.setAttribute("aria-pressed", tema.id === actual.id ? "true" : "false");
     if (tema.id === actual.id) {
       opcion.classList.add("elegido");
     }
 
-    // Vista previa: fondo del tema, "Aa" con su letra y tres puntos de color
+    // Mini vista previa: fondo, título con la letra del tema, una tarjeta y un botón
     const muestra = document.createElement("div");
     muestra.className = "tema-muestra";
     muestra.style.background = tema.fondo;
     muestra.style.color = tema.texto;
-    muestra.style.fontFamily = '"' + tema.fuente + '"';
+    muestra.setAttribute("aria-hidden", "true");
 
-    const letras = document.createElement("span");
-    letras.textContent = "Aa";
+    const titulo = document.createElement("span");
+    titulo.className = "tema-muestra-titulo";
+    titulo.textContent = "OrganizaTe";
+    titulo.style.fontFamily = '"' + tema.fuente + '"';
 
-    const puntos = document.createElement("div");
+    const tarjeta = document.createElement("span");
+    tarjeta.className = "tema-muestra-tarjeta";
+    tarjeta.style.background = tema.superficie;
+    tarjeta.style.borderLeftColor = tema.colores[0];
+
+    const linea1 = document.createElement("span");
+    linea1.className = "tema-muestra-linea";
+    linea1.style.background = tema.texto;
+    const linea2 = document.createElement("span");
+    linea2.className = "tema-muestra-linea corta";
+    linea2.style.background = tema.texto;
+    tarjeta.appendChild(linea1);
+    tarjeta.appendChild(linea2);
+
+    const boton = document.createElement("span");
+    boton.className = "tema-muestra-boton";
+    boton.textContent = "Agregar";
+    boton.style.background = tema.acento;
+    boton.style.color = tema.sobreAcento;
+
+    const puntos = document.createElement("span");
     puntos.className = "tema-puntos";
     for (let j = 0; j < tema.colores.length; j++) {
       const punto = document.createElement("span");
@@ -151,7 +211,9 @@ function mostrarListaTemas() {
       puntos.appendChild(punto);
     }
 
-    muestra.appendChild(letras);
+    muestra.appendChild(titulo);
+    muestra.appendChild(tarjeta);
+    muestra.appendChild(boton);
     muestra.appendChild(puntos);
 
     const nombre = document.createElement("span");
@@ -167,29 +229,12 @@ function mostrarListaTemas() {
     opcion.appendChild(descripcion);
 
     opcion.addEventListener("click", function () {
-      aplicarTema(tema.id);
+      aplicarTema(tema.id, "usuario");
     });
 
-    listaTemas.appendChild(opcion);
+    contenedor.appendChild(opcion);
   }
 }
 
-// ----- Eventos -----
-
-btnTema.addEventListener("click", function () {
-  mostrarListaTemas();
-  modalTema.hidden = false;
-});
-
-temaCerrar.addEventListener("click", function () {
-  modalTema.hidden = true;
-});
-
-modalTema.addEventListener("click", function (evento) {
-  if (evento.target === modalTema) {
-    modalTema.hidden = true;
-  }
-});
-
 // Al abrir la app se aplica el tema guardado
-aplicarTema(temaActual().id);
+aplicarTema(temaActual().id, "inicio");

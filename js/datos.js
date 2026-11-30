@@ -13,8 +13,35 @@ const COLORES = [
   { nombre: "Rosa", valor: "#ecc1bd" },
   { nombre: "Lavanda", valor: "#c7b8dd" },
   { nombre: "Cielo", valor: "#a9c4dc" },
-  { nombre: "Mostaza", valor: "#e6cf8b" }
+  { nombre: "Mostaza", valor: "#e6cf8b" },
+  // Colores oscuros
+  { nombre: "Azul marino", valor: "#2f4a6d", oscuro: true },
+  { nombre: "Verde bosque", valor: "#2f5a43", oscuro: true },
+  { nombre: "Petróleo", valor: "#24575e", oscuro: true },
+  { nombre: "Oliva", valor: "#5b5f2e", oscuro: true },
+  { nombre: "Bordó", valor: "#6e2a33", oscuro: true },
+  { nombre: "Marrón", valor: "#5a3d2b", oscuro: true },
+  { nombre: "Violeta oscuro", valor: "#4a3a6b", oscuro: true },
+  { nombre: "Grafito", valor: "#3d4148", oscuro: true }
 ];
+
+// Cuántos colores claros hay (los que se sugieren al crear una materia)
+const CANTIDAD_COLORES_CLAROS = COLORES.filter(function (color) {
+  return !color.oscuro;
+}).length;
+
+// Devuelve "#ffffff" si el color de fondo es oscuro, para que el texto se lea.
+// Si es claro devuelve "" y se usa el color de texto normal del tema.
+function colorDeTextoSobre(fondo) {
+  const r = parseInt(fondo.substr(1, 2), 16);
+  const g = parseInt(fondo.substr(3, 2), 16);
+  const b = parseInt(fondo.substr(5, 2), 16);
+  const brillo = (r * 299 + g * 587 + b * 114) / 1000;
+  if (brillo < 140) {
+    return "#ffffff";
+  }
+  return "";
+}
 
 // Tipos de examen que se pueden elegir
 const TIPOS_EXAMEN = [
@@ -45,7 +72,7 @@ function normalizarMaterias(lista) {
       materia.profesor = "";
     }
     if (materia.color === undefined) {
-      materia.color = COLORES[i % COLORES.length].valor;
+      materia.color = COLORES[i % CANTIDAD_COLORES_CLAROS].valor;
     }
     if (materia.parciales === undefined) {
       materia.parciales = [];
@@ -55,6 +82,26 @@ function normalizarMaterias(lista) {
     }
     if (materia.archivos === undefined) {
       materia.archivos = [];
+    }
+    // Agregados en la versión con cursada, asistencia y horarios
+    if (materia.estado === undefined) {
+      materia.estado = "cursando";
+    }
+    if (materia.notaFinal === undefined) {
+      materia.notaFinal = null;
+    }
+    if (materia.faltas === undefined) {
+      materia.faltas = 0;
+    }
+    if (materia.maxFaltas === undefined) {
+      materia.maxFaltas = null;
+    }
+    if (materia.horarios === undefined) {
+      materia.horarios = [];
+    }
+    // Minutos estudiados por día: { "2026-11-30": 50, ... }
+    if (materia.estudio === undefined) {
+      materia.estudio = {};
     }
 
     for (let j = 0; j < materia.parciales.length; j++) {
@@ -66,6 +113,9 @@ function normalizarMaterias(lista) {
       }
       if (materia.parciales[j].tipo === undefined) {
         materia.parciales[j].tipo = "examen";
+      }
+      if (materia.parciales[j].hora === undefined) {
+        materia.parciales[j].hora = "";
       }
     }
 
@@ -211,6 +261,8 @@ function crearBotonIcono(icono, titulo, alHacerClic) {
   boton.textContent = icono;
   boton.className = "btn-icono";
   boton.title = titulo;
+  // Para lectores de pantalla: describe el botón, porque el ícono solo no se "lee"
+  boton.setAttribute("aria-label", titulo);
   boton.addEventListener("click", alHacerClic);
   return boton;
 }

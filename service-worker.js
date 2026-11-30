@@ -4,7 +4,7 @@
 
 // Cuando cambies archivos de la app, subí este número (v2, v3...)
 // para que los celulares descarguen la versión nueva
-const VERSION = "organizate-v10";
+const VERSION = "organizate-v13";
 
 const ARCHIVOS_APP = [
   "./",
@@ -12,17 +12,22 @@ const ARCHIVOS_APP = [
   "./estilos.css",
   "./manifest.json",
   "./politica-privacidad.html",
+  "./js/fuentes.js",
   "./js/config.js",
   "./js/temas.js",
   "./js/datos.js",
   "./js/archivos.js",
   "./js/materias.js",
+  "./js/cursada.js",
+  "./js/semana.js",
   "./js/calendario.js",
   "./js/pomodoro.js",
   "./js/recordatorios.js",
   "./js/respaldo.js",
   "./js/nube.js",
   "./js/cuenta.js",
+  "./js/ajustes.js",
+  "./js/bienvenida.js",
   "./js/inicio.js",
   "./iconos/icon-192.png",
   "./iconos/icon-512.png"

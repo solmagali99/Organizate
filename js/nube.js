@@ -355,6 +355,7 @@ async function traerCambiosDeLaNube() {
   if (usuarioActual === null || clienteSupabase === null) {
     return;
   }
+  traerPreferencias();
   if (localStorage.getItem(CLAVE_PENDIENTE) === "1" || hayArchivosPendientes()) {
     await subirDatos();
     return;
@@ -371,6 +372,46 @@ async function traerCambiosDeLaNube() {
     aplicarDatosRemotos(respuesta.data);
   }
   mostrarEstadoNube("sincronizado");
+}
+
+// ----- Preferencias (tema y hora de aviso) guardadas en la cuenta -----
+
+// Se guardan en los "metadatos" del usuario de Supabase: no hace falta otra tabla
+function guardarPreferenciaEnLaNube(clave, valor) {
+  if (usuarioActual === null || clienteSupabase === null) {
+    return;
+  }
+  const datos = {};
+  datos[clave] = valor;
+  clienteSupabase.auth.updateUser({ data: datos }).then(function (respuesta) {
+    if (respuesta.error) {
+      console.warn("No se pudo guardar la preferencia", respuesta.error);
+    }
+  });
+}
+
+function aplicarPreferencias(metadatos) {
+  if (metadatos === undefined || metadatos === null) {
+    return;
+  }
+  if (metadatos.tema !== undefined && metadatos.tema !== temaActual().id) {
+    aplicarTema(metadatos.tema, "nube");
+  }
+  if (metadatos.horaAviso !== undefined && metadatos.horaAviso !== horaAviso()) {
+    cambiarHoraAviso(Number(metadatos.horaAviso), "nube");
+  }
+}
+
+// Trae las preferencias actualizadas (por si se cambiaron en otro dispositivo)
+async function traerPreferencias() {
+  try {
+    const respuesta = await clienteSupabase.auth.getUser();
+    if (!respuesta.error && respuesta.data.user) {
+      aplicarPreferencias(respuesta.data.user.user_metadata);
+    }
+  } catch (error) {
+    // Sin internet: se intenta la próxima vez
+  }
 }
 
 // ----- Sesión -----
@@ -393,15 +434,12 @@ function iniciarNube() {
 }
 
 async function manejarCambioDeSesion(evento, sesion) {
-  if (evento === "PASSWORD_RECOVERY") {
-    abrirModalCuenta("nueva");
-  }
-
   if (sesion !== null && sesion.user !== undefined) {
     usuarioActual = sesion.user;
     actualizarPantallaCuenta();
     if (sincronizadoPara !== usuarioActual.id) {
       sincronizadoPara = usuarioActual.id;
+      aplicarPreferencias(usuarioActual.user_metadata);
       await sincronizarAlIniciar();
     }
   } else {

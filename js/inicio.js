@@ -40,6 +40,10 @@ window.addEventListener("beforeinstallprompt", function (evento) {
   evento.preventDefault();
   eventoInstalacion = evento;
   btnInstalar.hidden = false;
+  // Si la bienvenida está en el paso "Instalá la app", aparece el botón
+  if (!bienvenida.hidden && pasoActual === 3) {
+    prepararPasoInstalar();
+  }
 });
 
 btnInstalar.addEventListener("click", async function () {
@@ -75,3 +79,4 @@ mostrarPomodoro();
 revisarRecordatoriosWeb();
 programarNotificacionesAndroid();
 iniciarNube();
+iniciarBienvenida();

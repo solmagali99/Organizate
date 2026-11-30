@@ -1,6 +1,5 @@
 // ============================================
-// CUENTA: registrarse, iniciar sesión, recuperar contraseña,
-// cerrar sesión y borrar la cuenta
+// CUENTA: iniciar sesión con Google, cerrar sesión y borrar la cuenta
 // ============================================
 
 const btnCuenta = document.getElementById("btn-cuenta");
@@ -10,17 +9,8 @@ const modalCuenta = document.getElementById("modal-cuenta");
 const cuentaCerrar = document.getElementById("cuenta-cerrar");
 
 const cuentaFormulario = document.getElementById("cuenta-formulario");
-const cuentaTitulo = document.getElementById("cuenta-titulo");
-const cuentaExplicacion = document.getElementById("cuenta-explicacion");
-const cuentaConGoogle = document.getElementById("cuenta-con-google");
 const cuentaGoogle = document.getElementById("cuenta-google");
-const formCuenta = document.getElementById("form-cuenta");
-const cuentaEmail = document.getElementById("cuenta-email");
-const cuentaContrasena = document.getElementById("cuenta-contrasena");
-const cuentaEnviar = document.getElementById("cuenta-enviar");
 const cuentaMensaje = document.getElementById("cuenta-mensaje");
-const cuentaCambiarModo = document.getElementById("cuenta-cambiar-modo");
-const cuentaOlvide = document.getElementById("cuenta-olvide");
 
 const cuentaSesion = document.getElementById("cuenta-sesion");
 const cuentaEmailActual = document.getElementById("cuenta-email-actual");
@@ -28,9 +18,6 @@ const cuentaEstado = document.getElementById("cuenta-estado");
 const cuentaSincronizar = document.getElementById("cuenta-sincronizar");
 const cuentaSalir = document.getElementById("cuenta-salir");
 const cuentaBorrar = document.getElementById("cuenta-borrar");
-
-// "ingresar", "registro", "recuperar" o "nueva" (nueva contraseña)
-let modoCuenta = "ingresar";
 
 // ----- Pantalla -----
 
@@ -43,15 +30,14 @@ function actualizarPantallaCuenta() {
     btnCuenta.textContent = "👤 Iniciar sesión";
     estadoSync.hidden = true;
     estadoSync.textContent = "";
+    cuentaFormulario.hidden = false;
+    cuentaSesion.hidden = true;
   } else {
     btnCuenta.textContent = "👤 Mi cuenta";
     estadoSync.hidden = false;
     cuentaEmailActual.textContent = usuarioActual.email;
-  }
-
-  // Si el modal está abierto, se actualiza lo que muestra
-  if (!modalCuenta.hidden && modoCuenta !== "nueva") {
-    mostrarContenidoModal();
+    cuentaFormulario.hidden = true;
+    cuentaSesion.hidden = false;
   }
 }
 
@@ -63,17 +49,15 @@ function actualizarEstadoEnPantalla(texto) {
   }
 }
 
-function mostrarMensaje(texto, esError) {
+function mostrarMensaje(texto) {
   cuentaMensaje.textContent = texto;
   cuentaMensaje.hidden = texto === "";
-  cuentaMensaje.classList.toggle("error", esError === true);
 }
 
-function abrirModalCuenta(modo) {
-  modoCuenta = modo;
-  mostrarMensaje("", false);
-  formCuenta.reset();
-  mostrarContenidoModal();
+function abrirModalCuenta() {
+  mostrarMensaje("");
+  cuentaGoogle.disabled = false;
+  actualizarPantallaCuenta();
   modalCuenta.hidden = false;
 }
 
@@ -81,89 +65,16 @@ function cerrarModalCuenta() {
   modalCuenta.hidden = true;
 }
 
-function mostrarContenidoModal() {
-  // Con sesión iniciada (salvo cuando se está poniendo una contraseña nueva)
-  if (usuarioActual !== null && modoCuenta !== "nueva") {
-    cuentaFormulario.hidden = true;
-    cuentaSesion.hidden = false;
-    return;
-  }
-
-  cuentaFormulario.hidden = false;
-  cuentaSesion.hidden = true;
-
-  // El botón de Google solo aparece al ingresar o registrarse
-  cuentaConGoogle.hidden = modoCuenta !== "ingresar" && modoCuenta !== "registro";
-  cuentaGoogle.disabled = false;
-
-  cuentaEmail.hidden = modoCuenta === "nueva";
-  cuentaEmail.required = modoCuenta !== "nueva";
-  cuentaContrasena.hidden = modoCuenta === "recuperar";
-  cuentaContrasena.required = modoCuenta !== "recuperar";
-  cuentaCambiarModo.hidden = modoCuenta === "nueva";
-  cuentaOlvide.hidden = modoCuenta !== "ingresar";
-
-  if (modoCuenta === "ingresar") {
-    cuentaTitulo.textContent = "Iniciar sesión";
-    cuentaExplicacion.textContent = "Con una cuenta, tus materias, exámenes, notas y archivos se guardan en la nube y los ves en todos tus dispositivos.";
-    cuentaContrasena.placeholder = "Contraseña";
-    cuentaContrasena.autocomplete = "current-password";
-    cuentaEnviar.textContent = "Ingresar";
-    cuentaCambiarModo.textContent = "¿No tenés cuenta? Registrate";
-  } else if (modoCuenta === "registro") {
-    cuentaTitulo.textContent = "Crear cuenta";
-    cuentaExplicacion.textContent = "Lo que ya cargaste en este dispositivo se sube a tu cuenta.";
-    cuentaContrasena.placeholder = "Contraseña (mínimo 6 caracteres)";
-    cuentaContrasena.autocomplete = "new-password";
-    cuentaEnviar.textContent = "Crear cuenta";
-    cuentaCambiarModo.textContent = "¿Ya tenés cuenta? Iniciá sesión";
-  } else if (modoCuenta === "recuperar") {
-    cuentaTitulo.textContent = "Recuperar contraseña";
-    cuentaExplicacion.textContent = "Te mandamos un mail con un enlace para elegir una contraseña nueva.";
-    cuentaEnviar.textContent = "Enviar mail";
-    cuentaCambiarModo.textContent = "Volver a iniciar sesión";
-  } else {
-    cuentaTitulo.textContent = "Contraseña nueva";
-    cuentaExplicacion.textContent = "Escribí la contraseña nueva para tu cuenta.";
-    cuentaContrasena.placeholder = "Contraseña nueva (mínimo 6 caracteres)";
-    cuentaContrasena.autocomplete = "new-password";
-    cuentaEnviar.textContent = "Guardar contraseña";
-  }
-}
-
-// La dirección de la app, para que los mails de Supabase vuelvan acá
+// La dirección de la app, para que Google vuelva acá después de iniciar sesión
 function urlDeLaApp() {
   return window.location.origin + window.location.pathname;
 }
 
 // Pasa los errores de Supabase (en inglés) a mensajes claros
 function traducirError(error) {
-  const codigo = error.code || "";
   const texto = (error.message || "").toLowerCase();
-
-  if (codigo === "invalid_credentials" || texto.includes("invalid login")) {
-    return "Email o contraseña incorrectos.";
-  }
-  if (codigo === "email_not_confirmed" || texto.includes("not confirmed")) {
-    return "Todavía no confirmaste tu email. Revisá tu correo (también en spam).";
-  }
-  if (codigo === "user_already_exists" || texto.includes("already registered")) {
-    return "Ya existe una cuenta con ese email. Iniciá sesión.";
-  }
-  if (codigo === "weak_password" || texto.includes("password should")) {
-    return "La contraseña es muy débil: usá al menos 6 caracteres.";
-  }
-  if (codigo === "email_address_invalid" || texto.includes("invalid format")) {
-    return "Ese email no es válido.";
-  }
-  if (codigo === "email_address_not_authorized" || texto.includes("not authorized")) {
-    return "Por ahora la app no puede enviar mails a esa dirección.";
-  }
   if (texto.includes("provider is not enabled") || texto.includes("unsupported provider")) {
     return "El inicio de sesión con Google todavía no está activado.";
-  }
-  if (codigo === "over_email_send_rate_limit" || texto.includes("rate limit")) {
-    return "Se mandaron demasiados mails. Esperá unos minutos y probá de nuevo.";
   }
   if (texto.includes("failed to fetch") || texto.includes("network")) {
     return "No hay conexión a internet.";
@@ -173,81 +84,24 @@ function traducirError(error) {
 
 // ----- Acciones -----
 
-// Inicia sesión con Google: el navegador va a la página de Google
-// y, cuando la persona acepta, vuelve a la app con la sesión iniciada
+// El navegador va a la página de Google y, cuando la persona acepta,
+// vuelve a la app con la sesión iniciada. Devuelve el mensaje de error, o "" si salió bien.
 async function ingresarConGoogle() {
-  cuentaGoogle.disabled = true;
-  mostrarMensaje("", false);
+  if (clienteSupabase === null) {
+    return "Para iniciar sesión se necesita conexión a internet.";
+  }
   try {
     const respuesta = await clienteSupabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: urlDeLaApp() }
     });
     if (respuesta.error) {
-      mostrarMensaje(traducirError(respuesta.error), true);
-      cuentaGoogle.disabled = false;
+      return traducirError(respuesta.error);
     }
+    return "";
   } catch (error) {
-    mostrarMensaje(traducirError(error), true);
-    cuentaGoogle.disabled = false;
+    return traducirError(error);
   }
-}
-
-async function enviarFormularioCuenta() {
-  const email = cuentaEmail.value.trim();
-  const contrasena = cuentaContrasena.value;
-  cuentaEnviar.disabled = true;
-  mostrarMensaje("", false);
-
-  try {
-    if (modoCuenta === "ingresar") {
-      const respuesta = await clienteSupabase.auth.signInWithPassword({ email: email, password: contrasena });
-      if (respuesta.error) {
-        mostrarMensaje(traducirError(respuesta.error), true);
-      } else {
-        cerrarModalCuenta();
-      }
-    } else if (modoCuenta === "registro") {
-      const respuesta = await clienteSupabase.auth.signUp({
-        email: email,
-        password: contrasena,
-        options: { emailRedirectTo: urlDeLaApp() }
-      });
-      if (respuesta.error) {
-        mostrarMensaje(traducirError(respuesta.error), true);
-      } else if (respuesta.data.session) {
-        // Cuenta creada y sesión iniciada
-        cerrarModalCuenta();
-      } else if (respuesta.data.user && respuesta.data.user.identities && respuesta.data.user.identities.length === 0) {
-        mostrarMensaje("Ya existe una cuenta con ese email. Iniciá sesión.", true);
-      } else {
-        // Hay que confirmar el email
-        mostrarMensaje("¡Listo! Te mandamos un mail a " + email + ". Abrí el enlace para confirmar tu cuenta y después iniciá sesión.", false);
-        modoCuenta = "ingresar";
-        mostrarContenidoModal();
-      }
-    } else if (modoCuenta === "recuperar") {
-      const respuesta = await clienteSupabase.auth.resetPasswordForEmail(email, { redirectTo: urlDeLaApp() });
-      if (respuesta.error) {
-        mostrarMensaje(traducirError(respuesta.error), true);
-      } else {
-        mostrarMensaje("Si hay una cuenta con ese email, te va a llegar un mail para elegir una contraseña nueva.", false);
-      }
-    } else {
-      const respuesta = await clienteSupabase.auth.updateUser({ password: contrasena });
-      if (respuesta.error) {
-        mostrarMensaje(traducirError(respuesta.error), true);
-      } else {
-        modoCuenta = "ingresar";
-        cerrarModalCuenta();
-        alert("¡Contraseña cambiada!");
-      }
-    }
-  } catch (error) {
-    mostrarMensaje(traducirError(error), true);
-  }
-
-  cuentaEnviar.disabled = false;
 }
 
 async function cerrarSesion() {
@@ -320,10 +174,7 @@ async function borrarCuenta() {
 
 // ----- Eventos -----
 
-btnCuenta.addEventListener("click", function () {
-  abrirModalCuenta("ingresar");
-});
-
+btnCuenta.addEventListener("click", abrirModalCuenta);
 cuentaCerrar.addEventListener("click", cerrarModalCuenta);
 
 modalCuenta.addEventListener("click", function (evento) {
@@ -332,27 +183,14 @@ modalCuenta.addEventListener("click", function (evento) {
   }
 });
 
-cuentaGoogle.addEventListener("click", ingresarConGoogle);
-
-formCuenta.addEventListener("submit", function (evento) {
-  evento.preventDefault();
-  enviarFormularioCuenta();
-});
-
-cuentaCambiarModo.addEventListener("click", function () {
-  if (modoCuenta === "ingresar") {
-    modoCuenta = "registro";
-  } else {
-    modoCuenta = "ingresar";
+cuentaGoogle.addEventListener("click", async function () {
+  cuentaGoogle.disabled = true;
+  mostrarMensaje("");
+  const error = await ingresarConGoogle();
+  if (error !== "") {
+    mostrarMensaje(error);
+    cuentaGoogle.disabled = false;
   }
-  mostrarMensaje("", false);
-  mostrarContenidoModal();
-});
-
-cuentaOlvide.addEventListener("click", function () {
-  modoCuenta = "recuperar";
-  mostrarMensaje("", false);
-  mostrarContenidoModal();
 });
 
 cuentaSincronizar.addEventListener("click", traerCambiosDeLaNube);

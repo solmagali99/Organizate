@@ -12,6 +12,8 @@ const pomoSaltar = document.getElementById("pomo-saltar");
 const pomoMinEstudio = document.getElementById("pomo-min-estudio");
 const pomoMinDescanso = document.getElementById("pomo-min-descanso");
 const pomoContador = document.getElementById("pomo-contador");
+const pomoMateria = document.getElementById("pomo-materia");
+const pomoEstadisticas = document.getElementById("pomo-estadisticas");
 
 const CLAVE_POMODORO = "organizate-pomodoro";
 
@@ -123,6 +125,7 @@ function terminarFase(completa) {
   if (pomoModo === "estudio") {
     if (completa) {
       sumarPomodoro();
+      registrarEstudio(pomoMateria.value, Number(pomoMinEstudio.value));
       sonar();
       avisarAhora("¡Terminó el tiempo de estudio! 🍅", "Tomate un descanso de " + pomoMinDescanso.value + " minutos.");
     }
@@ -146,6 +149,123 @@ function cambiarModo(modo) {
   pomoModo = modo;
   pomoRestanteMs = duracionModoMs(modo);
   mostrarPomodoro();
+}
+
+// ----- Estadísticas: minutos estudiados por materia -----
+
+// Llena el desplegable "¿Qué estás estudiando?" con las materias que se cursan
+function actualizarMateriasPomodoro() {
+  const elegida = pomoMateria.value;
+  pomoMateria.innerHTML = "";
+
+  const ninguna = document.createElement("option");
+  ninguna.value = "";
+  ninguna.textContent = "Sin elegir materia";
+  pomoMateria.appendChild(ninguna);
+
+  for (let i = 0; i < materias.length; i++) {
+    const opcion = document.createElement("option");
+    opcion.value = materias[i].id;
+    opcion.textContent = materias[i].nombre;
+    pomoMateria.appendChild(opcion);
+  }
+
+  pomoMateria.value = elegida;
+  if (pomoMateria.value !== elegida) {
+    pomoMateria.value = "";
+  }
+  mostrarEstadisticas();
+}
+
+// Suma minutos a la materia, en el día de hoy (se guarda junto con la materia y se sincroniza)
+function registrarEstudio(materiaId, minutos) {
+  const materia = buscarMateria(materiaId);
+  if (materia === null || isNaN(minutos) || minutos <= 0) {
+    return;
+  }
+  const hoy = fechaHoyTexto();
+  if (materia.estudio[hoy] === undefined) {
+    materia.estudio[hoy] = 0;
+  }
+  materia.estudio[hoy] = materia.estudio[hoy] + minutos;
+  guardarDatos();
+  mostrarEstadisticas();
+}
+
+// Minutos de una materia en los últimos 7 días (hoy incluido)
+function minutosUltimaSemana(materia) {
+  const hoy = fechaDesdeTexto(fechaHoyTexto());
+  let total = 0;
+  for (let i = 0; i < 7; i++) {
+    const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+    const clave = textoFecha(dia.getFullYear(), dia.getMonth(), dia.getDate());
+    if (materia.estudio[clave] !== undefined) {
+      total = total + materia.estudio[clave];
+    }
+  }
+  return total;
+}
+
+// 95 → "1 h 35 min"
+function formatearMinutos(minutos) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) {
+    return resto + " min";
+  }
+  if (resto === 0) {
+    return horas + " h";
+  }
+  return horas + " h " + resto + " min";
+}
+
+function mostrarEstadisticas() {
+  pomoEstadisticas.innerHTML = "";
+
+  const datos = [];
+  let maximo = 0;
+  for (let i = 0; i < materias.length; i++) {
+    const minutos = minutosUltimaSemana(materias[i]);
+    if (minutos > 0) {
+      datos.push({ materia: materias[i], minutos: minutos });
+      if (minutos > maximo) {
+        maximo = minutos;
+      }
+    }
+  }
+
+  if (datos.length === 0) {
+    pomoEstadisticas.innerHTML = "<li class='texto-vacio'>Elegí una materia antes de iniciar y acá vas a ver cuánto estudiaste cada una.</li>";
+    return;
+  }
+
+  datos.sort(function (a, b) {
+    return b.minutos - a.minutos;
+  });
+
+  for (let i = 0; i < datos.length; i++) {
+    const li = document.createElement("li");
+
+    const nombre = document.createElement("span");
+    nombre.className = "estadistica-nombre";
+    nombre.textContent = datos[i].materia.nombre;
+
+    const barra = document.createElement("span");
+    barra.className = "estadistica-barra";
+    const relleno = document.createElement("span");
+    relleno.style.width = Math.round((datos[i].minutos / maximo) * 100) + "%";
+    relleno.style.background = datos[i].materia.color;
+    barra.appendChild(relleno);
+
+    const tiempo = document.createElement("span");
+    tiempo.className = "estadistica-tiempo";
+    tiempo.textContent = formatearMinutos(datos[i].minutos);
+
+    li.appendChild(nombre);
+    li.appendChild(barra);
+    li.appendChild(tiempo);
+    pomoEstadisticas.appendChild(li);
+  }
 }
 
 // ----- Sonido (tres pitidos) -----

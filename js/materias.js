@@ -9,6 +9,10 @@ const inputNombre = document.getElementById("input-nombre");
 const inputProfesor = document.getElementById("input-profesor");
 const coloresNueva = document.getElementById("colores-nueva");
 const listaMaterias = document.getElementById("lista-materias");
+const seccionAprobadas = document.getElementById("seccion-aprobadas");
+const listaAprobadas = document.getElementById("lista-aprobadas");
+const cantidadAprobadas = document.getElementById("cantidad-aprobadas");
+const buscarMateriaInput = document.getElementById("buscar-materia");
 
 const listaProximos = document.getElementById("lista-proximos");
 
@@ -30,8 +34,10 @@ const btnCancelarMateria = document.getElementById("btn-cancelar-materia");
 const formParcial = document.getElementById("form-parcial");
 const inputTipo = document.getElementById("input-tipo");
 const inputFecha = document.getElementById("input-fecha");
+const inputHora = document.getElementById("input-hora");
 const inputTema = document.getElementById("input-tema");
 const listaParciales = document.getElementById("lista-parciales");
+const btnPlegarParcial = document.getElementById("btn-plegar-parcial");
 
 const formNota = document.getElementById("form-nota");
 const inputNota = document.getElementById("input-nota");
@@ -55,12 +61,39 @@ function mostrarTodo() {
   mostrarMaterias();
   mostrarProximos();
   mostrarDetalle();
+  mostrarSemana();
   mostrarCalendario();
   mostrarAvisos();
+  actualizarMateriasPomodoro();
+}
+
+// Ordena exámenes por fecha y después por hora (sin hora va primero en el día)
+function compararPorFechaYHora(a, b) {
+  const textoA = a.fecha + " " + a.hora;
+  const textoB = b.fecha + " " + b.hora;
+  if (textoA < textoB) {
+    return -1;
+  } else if (textoA > textoB) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
+
+// "05/12/2026" o "05/12/2026 · 18:00"
+function fechaConHora(parcial) {
+  if (parcial.hora === "") {
+    return formatearFecha(parcial.fecha);
+  }
+  return formatearFecha(parcial.fecha) + " · " + parcial.hora;
 }
 
 // Elige una materia. Si "desplazar" es true, cambia a la pestaña Materias y baja hasta el detalle
 function seleccionarMateria(id, desplazar) {
+  if (id !== materiaSeleccionadaId) {
+    formulariosAbiertos.horario = false;
+    formulariosAbiertos.parcial = false;
+  }
   materiaSeleccionadaId = id;
   edicion = null;
   cambiarVista("vista-materias");
@@ -76,6 +109,11 @@ function crearSelectorColores(contenedor, colorElegido) {
   contenedor.innerHTML = "";
   contenedor.dataset.color = colorElegido;
 
+  const filaClaros = document.createElement("div");
+  filaClaros.className = "fila-colores";
+  const filaOscuros = document.createElement("div");
+  filaOscuros.className = "fila-colores";
+
   for (let i = 0; i < COLORES.length; i++) {
     const color = COLORES[i];
     const muestra = document.createElement("button");
@@ -83,52 +121,209 @@ function crearSelectorColores(contenedor, colorElegido) {
     muestra.className = "muestra-color";
     muestra.style.background = color.valor;
     muestra.title = color.nombre;
+    muestra.setAttribute("aria-label", "Color " + color.nombre);
 
     if (color.valor === colorElegido) {
       muestra.classList.add("elegido");
+      muestra.setAttribute("aria-pressed", "true");
     }
 
     muestra.addEventListener("click", function () {
       crearSelectorColores(contenedor, color.valor);
     });
 
-    contenedor.appendChild(muestra);
+    if (color.oscuro) {
+      filaOscuros.appendChild(muestra);
+    } else {
+      filaClaros.appendChild(muestra);
+    }
   }
+
+  contenedor.appendChild(filaClaros);
+  contenedor.appendChild(filaOscuros);
 }
 
 function colorSugerido() {
-  return COLORES[materias.length % COLORES.length].valor;
+  return COLORES[materias.length % CANTIDAD_COLORES_CLAROS].valor;
+}
+
+// ----- Formularios que se pueden ocultar -----
+// Si la materia ya tiene horarios (o exámenes), el formulario se oculta
+// y queda solo el botón "+ Agregar" para volver a abrirlo.
+
+const formulariosAbiertos = { horario: false, parcial: false };
+
+function actualizarPlegable(clave, formulario, boton, hayElementos) {
+  const abierto = formulariosAbiertos[clave];
+  formulario.hidden = hayElementos && !abierto;
+  boton.hidden = !hayElementos;
+  if (abierto) {
+    boton.textContent = "✕ Cerrar";
+    boton.setAttribute("aria-expanded", "true");
+  } else {
+    boton.textContent = "+ Agregar";
+    boton.setAttribute("aria-expanded", "false");
+  }
+}
+
+function prepararPlegable(clave, formulario, boton) {
+  boton.addEventListener("click", function () {
+    formulariosAbiertos[clave] = !formulariosAbiertos[clave];
+    mostrarDetalle();
+    if (formulariosAbiertos[clave]) {
+      formulario.querySelector("select, input").focus();
+    }
+  });
 }
 
 // ----- Lista de materias -----
 
-function mostrarMaterias() {
-  listaMaterias.innerHTML = "";
+// Saca tildes y pasa a minúscula, para buscar "programacion" y encontrar "Programación"
+function textoParaBuscar(texto) {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 
+// Mueve una materia un lugar arriba (-1) o abajo (+1) en la lista
+// Las materias aprobadas o promocionadas van a la sección "Aprobadas"
+function estaAprobada(materia) {
+  return materia.estado === "aprobada" || materia.estado === "promocionada";
+}
+
+// Mueve una materia arriba o abajo, pero solo entre las de su mismo grupo
+// (las que se cursan por un lado y las aprobadas por otro)
+function moverMateria(posicion, direccion) {
+  const materia = materias[posicion];
+  let nueva = posicion + direccion;
+  while (nueva >= 0 && nueva < materias.length && estaAprobada(materias[nueva]) !== estaAprobada(materia)) {
+    nueva += direccion;
+  }
+  if (nueva < 0 || nueva >= materias.length) {
+    return;
+  }
+  materias.splice(posicion, 1);
+  materias.splice(nueva, 0, materia);
+  guardarDatos();
+  mostrarTodo();
+}
+
+// Devuelve las posiciones (en el arreglo materias) de las materias de un grupo
+function posicionesDelGrupo(aprobadas) {
+  const posiciones = [];
   for (let i = 0; i < materias.length; i++) {
-    const materia = materias[i];
-    const li = document.createElement("li");
-
-    const punto = document.createElement("span");
-    punto.className = "punto-color";
-    punto.style.background = materia.color;
-
-    const nombre = document.createElement("span");
-    nombre.textContent = materia.nombre;
-
-    li.appendChild(punto);
-    li.appendChild(nombre);
-
-    if (materia.id === materiaSeleccionadaId) {
-      li.classList.add("seleccionada");
-      li.style.background = materia.color;
+    if (estaAprobada(materias[i]) === aprobadas) {
+      posiciones.push(i);
     }
+  }
+  return posiciones;
+}
 
-    li.addEventListener("click", function () {
-      seleccionarMateria(materia.id, false);
+function crearItemMateria(materia, posicion, esPrimera, esUltima, conFlechas) {
+  const li = document.createElement("li");
+  li.tabIndex = 0;
+  li.setAttribute("role", "button");
+
+  const punto = document.createElement("span");
+  punto.className = "punto-color";
+  punto.style.background = materia.color;
+
+  const textos = document.createElement("span");
+  textos.className = "materia-textos";
+  const nombre = document.createElement("span");
+  nombre.textContent = materia.nombre;
+  const estado = document.createElement("small");
+  estado.className = "materia-estado";
+  estado.textContent = nombreEstado(materia.estado);
+  if (materia.notaFinal !== null && materia.notaFinal !== undefined && estaAprobada(materia)) {
+    estado.textContent += " · Nota " + String(materia.notaFinal).replace(".", ",");
+  }
+  textos.appendChild(nombre);
+  textos.appendChild(estado);
+
+  // Flechas para reordenar (solo sin búsqueda, para no confundir posiciones)
+  const flechas = document.createElement("span");
+  flechas.className = "flechas";
+  if (conFlechas) {
+    const subir = crearBotonIcono("▲", "Subir " + materia.nombre, function (evento) {
+      evento.stopPropagation();
+      moverMateria(posicion, -1);
     });
+    const bajar = crearBotonIcono("▼", "Bajar " + materia.nombre, function (evento) {
+      evento.stopPropagation();
+      moverMateria(posicion, 1);
+    });
+    subir.disabled = esPrimera;
+    bajar.disabled = esUltima;
+    flechas.appendChild(subir);
+    flechas.appendChild(bajar);
+  }
 
-    listaMaterias.appendChild(li);
+  li.appendChild(punto);
+  li.appendChild(textos);
+  li.appendChild(flechas);
+
+  if (materia.id === materiaSeleccionadaId) {
+    li.classList.add("seleccionada");
+    li.style.background = materia.color;
+    li.style.color = colorDeTextoSobre(materia.color);
+  }
+
+  li.addEventListener("click", function () {
+    seleccionarMateria(materia.id, false);
+  });
+  li.addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter" && evento.target === li) {
+      seleccionarMateria(materia.id, false);
+    }
+  });
+
+  return li;
+}
+
+// Llena una lista con las materias de un grupo. Devuelve cuántas mostró.
+function llenarListaMaterias(lista, aprobadas, busqueda) {
+  lista.innerHTML = "";
+  const posiciones = posicionesDelGrupo(aprobadas);
+  let mostradas = 0;
+
+  for (let k = 0; k < posiciones.length; k++) {
+    const materia = materias[posiciones[k]];
+    if (busqueda !== "" && !textoParaBuscar(materia.nombre).includes(busqueda)) {
+      continue;
+    }
+    mostradas++;
+    lista.appendChild(crearItemMateria(
+      materia,
+      posiciones[k],
+      k === 0,
+      k === posiciones.length - 1,
+      busqueda === ""
+    ));
+  }
+  return mostradas;
+}
+
+function mostrarMaterias() {
+  const busqueda = textoParaBuscar(buscarMateriaInput.value.trim());
+
+  // El buscador aparece cuando hay 4 materias o más
+  buscarMateriaInput.hidden = materias.length < 4;
+
+  const mostradasCursando = llenarListaMaterias(listaMaterias, false, busqueda);
+  const mostradasAprobadas = llenarListaMaterias(listaAprobadas, true, busqueda);
+  const totalAprobadas = posicionesDelGrupo(true).length;
+
+  // La sección "Aprobadas" solo aparece si hay alguna
+  seccionAprobadas.hidden = totalAprobadas === 0 || (busqueda !== "" && mostradasAprobadas === 0);
+  cantidadAprobadas.textContent = "(" + totalAprobadas + ")";
+  // Si se busca y hay coincidencias entre las aprobadas, se abre sola
+  if (busqueda !== "" && mostradasAprobadas > 0) {
+    seccionAprobadas.open = true;
+  }
+
+  if (materias.length > 0 && mostradasCursando + mostradasAprobadas === 0) {
+    listaMaterias.innerHTML = "<li class='texto-vacio'>No hay materias con ese nombre.</li>";
+  } else if (mostradasCursando === 0 && busqueda === "" && totalAprobadas > 0) {
+    listaMaterias.innerHTML = "<li class='texto-vacio'>No tenés materias en curso.</li>";
   }
 }
 
@@ -148,7 +343,7 @@ function obtenerParcialesProximos() {
   }
 
   lista.sort(function (a, b) {
-    return a.dias - b.dias;
+    return compararPorFechaYHora(a.parcial, b.parcial);
   });
   return lista;
 }
@@ -190,6 +385,9 @@ function mostrarProximos() {
 
     const fecha = document.createElement("small");
     fecha.textContent = formatearFechaCorta(item.parcial.fecha);
+    if (item.parcial.hora !== "") {
+      fecha.textContent = fecha.textContent + " · " + item.parcial.hora;
+    }
 
     tarjeta.appendChild(dias);
     tarjeta.appendChild(nombre);
@@ -262,6 +460,7 @@ function mostrarDetalle() {
 
   mostrarParciales(materia);
   mostrarNotas(materia);
+  mostrarCursada(materia);
   mostrarArchivos(materia);
 }
 
@@ -269,21 +468,14 @@ function mostrarDetalle() {
 
 function mostrarParciales(materia) {
   listaParciales.innerHTML = "";
+  actualizarPlegable("parcial", formParcial, btnPlegarParcial, materia.parciales.length > 0);
 
   if (materia.parciales.length === 0) {
     listaParciales.innerHTML = "<li class='texto-vacio'>Todavía no cargaste exámenes ni trabajos prácticos.</li>";
     return;
   }
 
-  materia.parciales.sort(function (a, b) {
-    if (a.fecha < b.fecha) {
-      return -1;
-    } else if (a.fecha > b.fecha) {
-      return 1;
-    } else {
-      return 0;
-    }
-  });
+  materia.parciales.sort(compararPorFechaYHora);
 
   for (let i = 0; i < materia.parciales.length; i++) {
     listaParciales.appendChild(crearTarjetaParcial(materia, materia.parciales[i]));
@@ -310,7 +502,7 @@ function crearTarjetaParcial(materia, parcial) {
   info.className = "parcial-info";
 
   const fecha = document.createElement("strong");
-  fecha.textContent = formatearFecha(parcial.fecha);
+  fecha.textContent = fechaConHora(parcial);
 
   const tipo = document.createElement("span");
   tipo.className = "chip-tipo";
@@ -343,6 +535,9 @@ function crearTarjetaParcial(materia, parcial) {
 
   const acciones = document.createElement("div");
   acciones.className = "acciones";
+  acciones.appendChild(crearBotonIcono("📅", "Agregar a mi calendario", function () {
+    descargarCalendario([{ materia: materia, parcial: parcial }], "organizate-" + parcial.fecha + ".ics");
+  }));
   acciones.appendChild(crearBotonEditar(function () {
     edicion = { tipo: "parcial", id: parcial.id };
     mostrarDetalle();
@@ -448,12 +643,24 @@ function crearFormEditarParcial(materia, parcial) {
   form.className = "form-edicion";
 
   const tipo = document.createElement("select");
+  tipo.setAttribute("aria-label", "Tipo");
   llenarOpcionesTipo(tipo, parcial.tipo);
 
   const fecha = document.createElement("input");
   fecha.type = "date";
   fecha.required = true;
   fecha.value = parcial.fecha;
+  fecha.setAttribute("aria-label", "Fecha");
+
+  const hora = document.createElement("input");
+  hora.type = "time";
+  hora.value = parcial.hora;
+  hora.setAttribute("aria-label", "Hora (opcional)");
+
+  const fechaYHora = document.createElement("div");
+  fechaYHora.className = "fecha-y-hora";
+  fechaYHora.appendChild(fecha);
+  fechaYHora.appendChild(hora);
 
   const tema = document.createElement("input");
   tema.type = "text";
@@ -463,7 +670,7 @@ function crearFormEditarParcial(materia, parcial) {
   const botones = crearBotonesGuardarCancelar();
 
   form.appendChild(tipo);
-  form.appendChild(fecha);
+  form.appendChild(fechaYHora);
   form.appendChild(tema);
   form.appendChild(botones);
 
@@ -471,6 +678,7 @@ function crearFormEditarParcial(materia, parcial) {
     evento.preventDefault();
     parcial.tipo = tipo.value;
     parcial.fecha = fecha.value;
+    parcial.hora = hora.value;
     parcial.tema = tema.value.trim();
     edicion = null;
     guardarDatos();
@@ -662,6 +870,12 @@ formMateria.addEventListener("submit", function (evento) {
     nombre: nombre,
     profesor: inputProfesor.value.trim(),
     color: coloresNueva.dataset.color,
+    estado: "cursando",
+    notaFinal: null,
+    faltas: 0,
+    maxFaltas: null,
+    horarios: [],
+    estudio: {},
     parciales: [],
     notas: [],
     archivos: []
@@ -675,6 +889,8 @@ formMateria.addEventListener("submit", function (evento) {
   crearSelectorColores(coloresNueva, colorSugerido());
   mostrarTodo();
 });
+
+buscarMateriaInput.addEventListener("input", mostrarMaterias);
 
 btnEditarMateria.addEventListener("click", function () {
   const materia = buscarMateria(materiaSeleccionadaId);
@@ -708,6 +924,8 @@ btnCancelarMateria.addEventListener("click", function () {
   mostrarDetalle();
 });
 
+prepararPlegable("parcial", formParcial, btnPlegarParcial);
+
 formParcial.addEventListener("submit", function (evento) {
   evento.preventDefault();
 
@@ -720,6 +938,7 @@ formParcial.addEventListener("submit", function (evento) {
     id: generarId(),
     tipo: inputTipo.value,
     fecha: inputFecha.value,
+    hora: inputHora.value,
     tema: inputTema.value.trim(),
     temas: [],
     nota: null
@@ -728,6 +947,7 @@ formParcial.addEventListener("submit", function (evento) {
   guardarDatos();
   formParcial.reset();
   inputTipo.value = "examen";
+  formulariosAbiertos.parcial = false;
   mostrarTodo();
   revisarRecordatoriosWeb();
 });

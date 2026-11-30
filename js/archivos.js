@@ -12,6 +12,9 @@ const visorDescargar = document.getElementById("visor-descargar");
 const visorCerrar = document.getElementById("visor-cerrar");
 const visorContenido = document.getElementById("visor-contenido");
 
+// Tamaño máximo por archivo: 20 MB (para no llenar el espacio gratis de la nube)
+const TAMANIO_MAXIMO = 20 * 1024 * 1024;
+
 let promesaBase = null;
 let urlVisor = null;
 
@@ -370,8 +373,14 @@ inputArchivo.addEventListener("change", async function () {
     return;
   }
 
+  const demasiadoGrandes = [];
+
   for (let i = 0; i < inputArchivo.files.length; i++) {
     const archivo = inputArchivo.files[i];
+    if (archivo.size > TAMANIO_MAXIMO) {
+      demasiadoGrandes.push(archivo.name + " (" + formatearTamanio(archivo.size) + ")");
+      continue;
+    }
     const id = generarId();
 
     try {
@@ -395,6 +404,10 @@ inputArchivo.addEventListener("change", async function () {
   guardarDatos();
   inputArchivo.value = "";
   mostrarDetalle();
+
+  if (demasiadoGrandes.length > 0) {
+    alert("Estos archivos superan el máximo de 20 MB y no se subieron:\n\n• " + demasiadoGrandes.join("\n• "));
+  }
 });
 
 visorCerrar.addEventListener("click", cerrarVisor);

@@ -481,13 +481,19 @@ button:disabled {
 /* ===== Selector de colores ===== */
 .selector-colores {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-colores {
+  display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
 .muestra-color {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border-radius: 50%;
   border: 3px solid var(--superficie);
@@ -514,7 +520,7 @@ ul {
   margin: 0;
 }
 
-#lista-materias li {
+:is(#lista-materias, #lista-aprobadas) li {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -526,11 +532,11 @@ ul {
   font-weight: 600;
 }
 
-#lista-materias li:hover {
+:is(#lista-materias, #lista-aprobadas) li:hover {
   background: var(--crema);
 }
 
-#lista-materias li.seleccionada {
+:is(#lista-materias, #lista-aprobadas) li.seleccionada {
   box-shadow: 0 0 0 2px var(--marron);
   color: var(--texto-sobre-pastel);
 }
@@ -1698,7 +1704,7 @@ html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="gra
   border-radius: 6px;
 }
 
-html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(input, textarea, button, select, .btn-secundario, .boton-archivo, .proximo, .parcial, #lista-materias li, #lista-notas li, .aviso, .tarjeta-archivo, .miniatura, .temas, .grupo-archivos h4, .chip-dias, .chip-tipo, .version, .cal-dia, #cal-lista li, .tema-opcion, .tema-muestra, .mensaje) {
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(input, textarea, button, select, .btn-secundario, .boton-archivo, .proximo, .parcial, :is(#lista-materias, #lista-aprobadas) li, #lista-notas li, .aviso, .tarjeta-archivo, .miniatura, .temas, .grupo-archivos h4, .chip-dias, .chip-tipo, .version, .cal-dia, #cal-lista li, .tema-opcion, .tema-muestra, .mensaje) {
   border-radius: 4px;
 }
 
@@ -1709,4 +1715,462 @@ html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="gra
 
 html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) .proximo {
   border-top-width: 3px;
+}
+
+/* =====================================================
+   NUEVO: BUSCADOR, ESTADO, ASISTENCIA, HORARIOS, SEMANA,
+   ESTADÍSTICAS, BIENVENIDA Y ACCESIBILIDAD
+   ===================================================== */
+
+/* ----- Foco visible al navegar con el teclado (Tab) ----- */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--menta);
+  outline-offset: 2px;
+}
+
+/* ----- Buscador y lista de materias ----- */
+.buscador {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.materia-textos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.materia-estado {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.flechas {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.flechas .btn-icono {
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.flechas .btn-icono:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ----- Estado de la materia y nota final ----- */
+.cursada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0 4px;
+}
+
+.campo-chico {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pizarra);
+}
+
+.campo-chico input,
+.campo-chico select {
+  min-width: 120px;
+}
+
+/* ----- Asistencia ----- */
+.asistencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--crema);
+  border-radius: 16px;
+}
+
+.asistencia-titulo {
+  font-weight: 700;
+}
+
+.asistencia strong {
+  min-width: 26px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.btn-contador {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 20px;
+  border: 2px solid var(--mancha-verde);
+  background: var(--superficie);
+}
+
+.asistencia .campo-chico {
+  flex-direction: row;
+  align-items: center;
+}
+
+.asistencia .campo-chico input {
+  min-width: 0;
+  width: 70px;
+  padding: 6px 10px;
+}
+
+.estado-faltas {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pizarra);
+}
+
+.alerta-texto {
+  color: var(--terracota);
+}
+
+.peligro-texto {
+  color: var(--terracota);
+  text-decoration: underline;
+}
+
+/* ----- Horarios ----- */
+.form-fila {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.form-fila select,
+.form-fila input {
+  flex: 1;
+  min-width: 110px;
+}
+
+.form-fila button {
+  padding: 10px 18px;
+}
+
+#lista-horarios li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 6px;
+  background: var(--fondo);
+  border-radius: 14px;
+}
+
+#lista-horarios li.texto-vacio {
+  background: none;
+  padding-left: 0;
+}
+
+/* ----- Fecha y hora juntas ----- */
+.fecha-y-hora {
+  display: flex;
+  gap: 8px;
+}
+
+.fecha-y-hora input[type="date"] {
+  flex: 2;
+  min-width: 0;
+}
+
+.fecha-y-hora input[type="time"] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ----- Vista "Esta semana" ----- */
+#lista-semana {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.semana-dia {
+  padding: 12px 16px;
+  background: var(--superficie);
+  border: 2px solid var(--mancha-verde);
+  border-radius: 18px;
+}
+
+.semana-dia.hoy {
+  border-color: var(--marron);
+}
+
+.semana-dia h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.semana-dia ul li {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: var(--fondo);
+  border-left: 5px solid var(--arena);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.semana-dia ul li.es-examen {
+  background: var(--crema);
+  font-weight: 600;
+}
+
+.semana-dia ul li:hover {
+  background: var(--rosa);
+}
+
+/* ----- Calendario: título de la lista con botón ----- */
+.cal-lista-titulo {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.cal-lista-titulo h3 {
+  margin: 0;
+}
+
+/* ----- Pomodoro: materia y estadísticas ----- */
+.pomo-materia {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.pomo-materia select {
+  min-width: 220px;
+}
+
+.estadisticas {
+  margin-top: 24px;
+  text-align: left;
+}
+
+#pomo-estadisticas li {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.2fr) 2fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+#pomo-estadisticas li.texto-vacio {
+  display: block;
+}
+
+.estadistica-nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estadistica-barra {
+  height: 12px;
+  background: var(--mancha-verde);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.estadistica-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+}
+
+.estadistica-tiempo {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ----- Vista previa de los temas ----- */
+.tema-muestra {
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px;
+  position: relative;
+  font-size: inherit;
+}
+
+.tema-muestra-titulo {
+  font-size: 20px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.tema-muestra-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-left: 4px solid;
+  border-radius: 6px;
+}
+
+.tema-muestra-linea {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  opacity: 0.55;
+}
+
+.tema-muestra-linea.corta {
+  width: 60%;
+}
+
+.tema-muestra-boton {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tema-muestra .tema-puntos {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+}
+
+.tema-muestra .tema-puntos span {
+  width: 9px;
+  height: 9px;
+}
+
+/* ----- Bienvenida ----- */
+.bienvenida .modal-caja {
+  text-align: center;
+  padding-top: 22px;
+}
+
+.bienvenida .lista-temas {
+  text-align: left;
+}
+
+.bienvenida-progreso {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bienvenida-progreso span {
+  width: 28px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--mancha-verde);
+}
+
+.bienvenida-progreso span.activo {
+  background: var(--marron);
+}
+
+.bienvenida h2:focus {
+  outline: none;
+}
+
+.bienvenida-botones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.bienvenida-saltar {
+  margin-top: 10px;
+}
+
+.tutorial {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.tutorial li {
+  margin-bottom: 10px;
+}
+
+/* En temas de esquinas rectas, también la bienvenida y los días */
+html:is([data-tema="bosque-sobrio"], [data-tema="bordo-sobrio"], [data-tema="grafito"]) :is(.asistencia, .semana-dia, .semana-dia ul li, #lista-horarios li, .tema-muestra-tarjeta, .tema-muestra-boton) {
+  border-radius: 4px;
+}
+
+@media (max-width: 760px) {
+  .tutorial {
+    font-size: 14px;
+  }
+
+  .asistencia .campo-chico {
+    width: 100%;
+  }
+}
+
+/* ===== Secciones que se pueden ocultar ===== */
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 24px 0 10px;
+}
+
+.titulo-seccion h3 {
+  margin: 0;
+}
+
+.btn-plegar {
+  padding: 4px 12px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* En la materia elegida con color oscuro, el texto de adentro hereda el blanco */
+:is(#lista-materias, #lista-aprobadas) li.seleccionada .btn-icono {
+  color: inherit;
+}
+
+/* ===== Sección de materias aprobadas ===== */
+.seccion-aprobadas {
+  margin-top: 10px;
+  border-top: 2px dashed var(--mancha-verde);
+  padding-top: 10px;
+}
+
+.seccion-aprobadas summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--pizarra);
+  padding: 6px 4px;
+  border-radius: 10px;
+  list-style-position: inside;
+}
+
+.seccion-aprobadas[open] summary {
+  margin-bottom: 8px;
+}
+
+.cantidad-aprobadas {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+#lista-aprobadas li:not(.seleccionada) {
+  opacity: 0.85;
 }
