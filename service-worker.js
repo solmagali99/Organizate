@@ -4,13 +4,15 @@
 
 // Cuando cambies archivos de la app, subí este número (v2, v3...)
 // para que los celulares descarguen la versión nueva
-const VERSION = "organizate-v3";
+const VERSION = "organizate-v6";
 
 const ARCHIVOS_APP = [
   "./",
   "./index.html",
   "./estilos.css",
   "./manifest.json",
+  "./politica-privacidad.html",
+  "./js/config.js",
   "./js/datos.js",
   "./js/archivos.js",
   "./js/materias.js",
@@ -18,6 +20,8 @@ const ARCHIVOS_APP = [
   "./js/pomodoro.js",
   "./js/recordatorios.js",
   "./js/respaldo.js",
+  "./js/nube.js",
+  "./js/cuenta.js",
   "./js/inicio.js",
   "./iconos/icon-192.png",
   "./iconos/icon-512.png"
@@ -79,8 +83,8 @@ self.addEventListener("fetch", function (evento) {
         });
       })
     );
-  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    // Fuentes de Google: primero la caché (casi nunca cambian)
+  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" || url.hostname === "cdn.jsdelivr.net") {
+    // Fuentes de Google y librería de Supabase: primero la caché (casi nunca cambian)
     evento.respondWith(
       caches.match(pedido).then(function (guardada) {
         if (guardada !== undefined) {

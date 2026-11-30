@@ -62,6 +62,7 @@ document.addEventListener("visibilitychange", function () {
   if (!document.hidden) {
     mostrarTodo();
     revisarRecordatoriosWeb();
+    traerCambiosDeLaNube();
   }
 });
 
@@ -73,3 +74,4 @@ mostrarTodo();
 mostrarPomodoro();
 revisarRecordatoriosWeb();
 programarNotificacionesAndroid();
+iniciarNube();

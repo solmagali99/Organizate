@@ -29,7 +29,7 @@ async function exportarCopia() {
     for (let i = 0; i < materias.length; i++) {
       for (let j = 0; j < materias[i].archivos.length; j++) {
         const info = materias[i].archivos[j];
-        const archivo = await leerArchivo(info.id);
+        const archivo = await obtenerArchivo(info.id);
         if (archivo !== undefined) {
           archivos[info.id] = await convertirADataURL(archivo);
         }
@@ -102,6 +102,10 @@ async function importarCopia(archivo) {
     materias = normalizarMaterias(copia.materias);
     materiaSeleccionadaId = null;
     edicion = null;
+    // Si hay sesión iniciada, los archivos importados también se suben a la nube
+    if (usuarioActual !== null) {
+      marcarTodosLosArchivosPendientes();
+    }
     guardarDatos();
     mostrarTodo();
     alert("¡Listo! Se importaron " + materias.length + " materias.");

@@ -80,8 +80,12 @@ function normalizarMaterias(lista) {
 
 function guardarDatos() {
   localStorage.setItem(CLAVE, JSON.stringify(materias));
+  // Fecha del último cambio: sirve para saber qué versión es más nueva al sincronizar
+  localStorage.setItem(CLAVE_ACTUALIZADO, new Date().toISOString());
   // Si la app corre en Android, se vuelven a programar los recordatorios
   programarNotificacionesAndroid();
+  // Si hay sesión iniciada, se suben los cambios a la nube
+  programarSubida();
 }
 
 // Id único: la hora actual + unas letras al azar

@@ -66,6 +66,8 @@ async function leerArchivo(id) {
 async function borrarArchivoGuardado(id) {
   const base = await abrirBaseArchivos();
   base.transaction("archivos", "readwrite").objectStore("archivos").delete(id);
+  // Si hay sesión iniciada, también se borra de la nube
+  borrarArchivoDeLaNube(id);
 }
 
 // Borra todos los archivos (se usa al importar una copia de seguridad)
@@ -293,7 +295,7 @@ function crearTarjetaArchivo(materia, info) {
 }
 
 async function cargarMiniatura(id, contenedor) {
-  const archivo = await leerArchivo(id);
+  const archivo = await obtenerArchivo(id);
   if (archivo === undefined) {
     return;
   }
@@ -310,7 +312,7 @@ async function cargarMiniatura(id, contenedor) {
 // ----- Visor (vista previa) -----
 
 async function abrirVisor(info) {
-  const archivo = await leerArchivo(info.id);
+  const archivo = await obtenerArchivo(info.id);
   if (archivo === undefined) {
     alert("No se encontró el archivo.");
     return;
@@ -382,6 +384,9 @@ inputArchivo.addEventListener("change", async function () {
         tamanio: archivo.size,
         subido: new Date().toLocaleDateString("es-AR")
       });
+      if (usuarioActual !== null) {
+        agregarArchivoPendiente(id);
+      }
     } catch (error) {
       alert("No se pudo guardar " + archivo.name + ". Puede que sea demasiado grande.");
     }

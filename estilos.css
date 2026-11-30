@@ -98,6 +98,135 @@ header p {
   margin-top: 12px;
 }
 
+/* ===== Cuenta y sincronización ===== */
+.estado-sync {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pizarra);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(94, 44, 40, 0.45);
+}
+
+.modal-caja {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px 24px 18px;
+  background: var(--blanco);
+  border-radius: 28px;
+  border: 2px solid var(--mancha-verde);
+}
+
+.modal-cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.modal-caja form {
+  margin-bottom: 8px;
+}
+
+.texto-ayuda {
+  margin-top: 0;
+  font-size: 14px;
+  color: var(--pizarra);
+}
+
+.btn-google {
+  width: 100%;
+  padding: 11px 14px;
+  background: white;
+  color: var(--marron);
+  border: 2px solid var(--mancha-verde);
+  font-weight: 700;
+}
+
+.btn-google:hover {
+  background: var(--crema);
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--pizarra);
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--mancha-verde);
+}
+
+.mensaje {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e7f1ef;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mensaje.error {
+  background: var(--rosa);
+}
+
+.cuenta-enlaces {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.zona-peligro {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--mancha-verde);
+  font-size: 14px;
+}
+
+.zona-peligro summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--pizarra);
+}
+
+.zona-peligro .peligro {
+  margin-top: 4px;
+}
+
+.enlace-privacidad {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+}
+
+a {
+  color: var(--pizarra);
+}
+
+.pie {
+  padding: 0 20px 28px;
+  text-align: center;
+  font-size: 13px;
+}
+
 /* ===== Pestañas ===== */
 .pestanas {
   display: flex;
@@ -1140,4 +1269,22 @@ select {
     height: 176px;
     font-size: 44px;
   }
+}
+
+/* ===== Política de privacidad ===== */
+.texto-legal {
+  line-height: 1.6;
+}
+
+.texto-legal h3 {
+  margin-top: 22px;
+}
+
+.lista-legal {
+  list-style: disc;
+  padding-left: 22px;
+}
+
+.lista-legal li {
+  margin-bottom: 6px;
 }
