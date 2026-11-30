@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrganizaTe</title>
+
+  <!-- PWA: datos para instalarla como app -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eef3e7">
+  <link rel="icon" href="iconos/icon-192.png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OrganizaTe">
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>OrganizaTe</h1>
+    <p>conmigo</p>
+    <span class="version">versión estudiantes</span>
+    <div class="header-acciones">
+      <button id="btn-instalar" class="btn-secundario" hidden>📲 Instalar app</button>
+      <button id="btn-activar-avisos" class="btn-secundario" hidden>🔔 Activar recordatorios</button>
+    </div>
+  </header>
+
+  <nav class="pestanas">
+    <button class="pestana activa" data-vista="vista-materias">📚 Materias</button>
+    <button class="pestana" data-vista="vista-calendario">📅 Calendario</button>
+    <button class="pestana" data-vista="vista-pomodoro">⏱️ Pomodoro</button>
+  </nav>
+
+  <div id="avisos"></div>
+
+  <!-- ==================== VISTA: MATERIAS ==================== -->
+  <div id="vista-materias" class="vista">
+    <section id="panel-proximos">
+      <h2>Próximos exámenes</h2>
+      <div id="lista-proximos"></div>
+    </section>
+
+    <main>
+      <section id="panel-materias">
+        <h2>Mis materias</h2>
+        <form id="form-materia">
+          <input type="text" id="input-nombre" placeholder="Nombre de la materia" required>
+          <input type="text" id="input-profesor" placeholder="Profesor/a (opcional)">
+          <div id="colores-nueva" class="selector-colores"></div>
+          <button type="submit">Agregar materia</button>
+        </form>
+        <ul id="lista-materias"></ul>
+
+        <div class="respaldo">
+          <h3>Copia de seguridad</h3>
+          <p>Guardá tus datos en un archivo por si cambiás de navegador o de celular.</p>
+          <div class="respaldo-botones">
+            <button id="btn-exportar" class="btn-secundario">⬇ Exportar</button>
+            <label for="input-importar" class="btn-secundario">⬆ Importar</label>
+          </div>
+          <input type="file" id="input-importar" accept=".json,application/json" hidden>
+        </div>
+      </section>
+
+      <section id="panel-detalle">
+        <p id="mensaje-vacio">Elegí o agregá una materia para ver sus exámenes y notas.</p>
+
+        <div id="detalle" hidden>
+          <div id="cabecera-materia">
+            <div class="titulo-con-boton">
+              <h2 id="titulo-materia"></h2>
+              <button id="btn-editar-materia" class="btn-secundario">✏️ Editar</button>
+            </div>
+            <p id="profesor-materia"></p>
+            <p id="promedio-materia"></p>
+          </div>
+
+          <form id="form-editar-materia" hidden>
+            <input type="text" id="editar-nombre" placeholder="Nombre de la materia" required>
+            <input type="text" id="editar-profesor" placeholder="Profesor/a (opcional)">
+            <div id="colores-editar" class="selector-colores"></div>
+            <div class="botones-fila">
+              <button type="submit">Guardar</button>
+              <button type="button" id="btn-cancelar-materia" class="btn-secundario">Cancelar</button>
+            </div>
+          </form>
+
+          <h3>Exámenes y trabajos prácticos</h3>
+          <form id="form-parcial">
+            <select id="input-tipo"></select>
+            <input type="date" id="input-fecha" required>
+            <input type="text" id="input-tema" placeholder="Tema (opcional, ej: Unidad 1 y 2)">
+            <button type="submit">Agregar</button>
+          </form>
+          <ul id="lista-parciales"></ul>
+
+          <h3>Archivos de estudio</h3>
+          <div class="subir-archivos">
+            <select id="select-parcial"></select>
+            <label for="input-archivo" class="boton-archivo">+ Subir archivos</label>
+          </div>
+          <input type="file" id="input-archivo" multiple hidden>
+          <div id="lista-archivos"></div>
+
+          <h3>Notas importantes</h3>
+          <form id="form-nota">
+            <textarea id="input-nota" placeholder="Escribí una nota..." required></textarea>
+            <button type="submit">Agregar nota</button>
+          </form>
+          <ul id="lista-notas"></ul>
+
+          <button id="btn-borrar-materia" class="peligro">Borrar materia</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== VISTA: CALENDARIO ==================== -->
+  <div id="vista-calendario" class="vista" hidden>
+    <section class="tarjeta-grande">
+      <div class="calendario-barra">
+        <button id="cal-anterior" class="btn-secundario" title="Mes anterior">‹</button>
+        <h2 id="cal-titulo"></h2>
+        <button id="cal-siguiente" class="btn-secundario" title="Mes siguiente">›</button>
+        <button id="cal-hoy" class="btn-secundario">Hoy</button>
+      </div>
+      <div class="calendario-semana">
+        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+      </div>
+      <div id="cal-grilla" class="calendario-grilla"></div>
+
+      <h3>Exámenes de este mes</h3>
+      <ul id="cal-lista"></ul>
+    </section>
+  </div>
+
+  <!-- ==================== VISTA: POMODORO ==================== -->
+  <div id="vista-pomodoro" class="vista" hidden>
+    <section class="tarjeta-grande pomodoro">
+      <h2>Pomodoro</h2>
+      <p class="pomodoro-explicacion">Estudiá con foco un rato y después tomate un descanso.</p>
+
+      <div class="pomodoro-modos">
+        <button id="pomo-modo-estudio" class="modo activo">Estudio</button>
+        <button id="pomo-modo-descanso" class="modo">Descanso</button>
+      </div>
+
+      <div id="pomo-reloj" class="pomodoro-reloj">
+        <span id="pomo-tiempo">25:00</span>
+      </div>
+
+      <div class="botones-fila centrado">
+        <button id="pomo-iniciar">▶ Iniciar</button>
+        <button id="pomo-reiniciar" class="btn-secundario">↺ Reiniciar</button>
+        <button id="pomo-saltar" class="btn-secundario">⏭ Saltar</button>
+      </div>
+
+      <div class="pomodoro-config">
+        <label>Estudio (min)
+          <input type="number" id="pomo-min-estudio" min="1" max="180" value="25">
+        </label>
+        <label>Descanso (min)
+          <input type="number" id="pomo-min-descanso" min="1" max="60" value="5">
+        </label>
+      </div>
+
+      <p id="pomo-contador"></p>
+    </section>
+  </div>
+
+  <!-- ==================== VISOR DE ARCHIVOS ==================== -->
+  <div id="visor" hidden>
+    <div class="visor-caja">
+      <div class="visor-barra">
+        <span id="visor-nombre"></span>
+        <div class="visor-acciones">
+          <a id="visor-descargar" href="#">Descargar</a>
+          <button id="visor-cerrar" class="btn-icono" title="Cerrar">✕</button>
+        </div>
+      </div>
+      <div id="visor-contenido"></div>
+    </div>
+  </div>
+
+  <!-- El orden importa: inicio.js va último porque arranca la app -->
+  <script src="js/datos.js"></script>
+  <script src="js/archivos.js"></script>
+  <script src="js/materias.js"></script>
+  <script src="js/calendario.js"></script>
+  <script src="js/pomodoro.js"></script>
+  <script src="js/recordatorios.js"></script>
+  <script src="js/respaldo.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>
